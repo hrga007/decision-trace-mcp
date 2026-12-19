@@ -1,0 +1,16 @@
+[
+  {"id":"R01","source":"NOTE-1","known":"2026-02-01","scope":"network","topic":"mobile","kind":"idea"},
+  {"id":"R02","source":"PLAN-1","known":"2026-02-10","scope":"network","topic":"mobile","kind":"proposal"},
+  {"id":"R03","source":"LAB-1","known":"2026-02-18","scope":"network","topic":"mobile","kind":"opinion"},
+  {"id":"R04","source":"TEAM-1","known":"2026-02-20","scope":"harbour","topic":"mobile","kind":"working_agreement"},
+  {"id":"R05","source":"BOARD-1","known":"2026-03-05","scope":"harbour","topic":"mobile","kind":"decision","effect":"allow","effective":"2026-03-10"},
+  {"id":"R06","source":"LOG-1","known":"2026-03-11","scope":"harbour","topic":"mobile","kind":"implementation"},
+  {"id":"R07","source":"MAIL-1","known":"2026-03-14","scope":"network","topic":"mobile","kind":"proposal"},
+  {"id":"R08","source":"BOARD-2","known":"2026-03-25","scope":"network","topic":"mobile","kind":"decision","effect":"allow","effective":"2026-04-01"},
+  {"id":"R09","source":"AUDIT-1","known":"2026-04-04","scope":"network","topic":"mobile","kind":"obligation","effect":"deny","effective":"2026-04-04"},
+  {"id":"R10","source":"AUDIT-2","known":"2026-04-08","scope":"network","topic":"mobile","kind":"withdrawal","effective":"2026-04-09","withdraws":"R09"},
+  {"id":"R11","source":"BOARD-3","known":"2026-03-25","scope":"harbour","topic":"mobile","kind":"withdrawal","effective":"2026-04-01","withdraws":"R05"},
+  {"id":"R12","source":"POLICY-1","known":"2026-02-12","scope":"network","topic":"portrait","kind":"obligation","effect":"deny","effective":"2026-02-15"},
+  {"id":"R13","source":"SUPPORT-1","known":"2026-03-11","scope":"network","topic":"portrait","kind":"opinion"},
+  {"id":"R14","source":"MINUTES-1","known":"2026-03-16","scope":"network","topic":"mobile","kind":"working_agreement"}
+]

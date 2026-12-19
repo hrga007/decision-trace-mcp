@@ -1,0 +1,27 @@
+[
+  {
+    "record": "R03",
+    "role": "Systems engineer",
+    "question": "Can the readers handle mobile passes?",
+    "takeaway": "The engineer expects the scanners to work. A successful scan can establish technical readiness at a test site."
+  },
+  {
+    "record": "R07",
+    "role": "Branch operations lead",
+    "question": "Would one rule simplify service at every desk?",
+    "takeaway": "A common launch would give residents a consistent answer. The team still needs evidence of approval for every branch."
+  },
+  {
+    "record": "R14",
+    "role": "Senior governance analyst",
+    "question": "Did the meeting change the scope of the pilot?",
+    "takeaway": "Keep the proposal in the record. Check the decision and its effective date before extending an assurance to other branches.",
+    "requires_review": true
+  },
+  {
+    "record": "R13",
+    "role": "Service desk technician",
+    "question": "Would caching shorten a check-in?",
+    "takeaway": "Faster check-in is a reason to consider alternatives. Storing a portrait still requires a separate policy check."
+  }
+]

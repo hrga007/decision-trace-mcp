@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision Trace MCP | A library rollout</title><style>
+*{box-sizing:border-box}body{margin:0;color:#142e39;background:#f3f5f4;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1110px,93%);margin:0 auto;padding:36px 0}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c7d4d1;padding-bottom:18px}header b{font-size:21px;letter-spacing:-.7px}
+small,.tag,.stamp{font-size:12px;letter-spacing:1.1px;font-weight:650;text-transform:uppercase}
+small,.stamp,footer{color:#48656b}h1{font-size:clamp(26px,4vw,40px);line-height:1.12;letter-spacing:-1.3px;margin:32px 0 8px}
+p{margin:0 0 18px}.intro{color:#425d63;max-width:770px}
+.layout{display:grid;grid-template-columns:280px 1fr;gap:24px;margin-top:27px;align-items:start}
+nav{display:grid;gap:5px}label{cursor:pointer;display:flex;align-items:center;gap:16px;border:1px solid #d5dfdd;padding:12px;background:white;border-radius:8px;font-size:15px;font-weight:600}
+label span{font:13px monospace;color:#547276}label:hover{border-color:#126958}
+input{position:absolute;width:1px;height:1px;opacity:0}
+article{display:none;background:white;border:1px solid #d5dfdd;border-radius:14px;padding:clamp(18px,3vw,34px)}
+h2{font-size:24px;line-height:1.22;margin:23px 0 12px;letter-spacing:-.5px}
+h3{margin:0 0 7px;font-size:18px}.tag{border-radius:5px;padding:5px 10px}
+.unknown{background:#e8eff3;color:#214c69}.allow{background:#d9f4e8;color:#0b5b40}
+.conflict{background:#fff0d6;color:#894504}.deny{background:#ffdfdf;color:#8f2121}
+.finding{border-left:3px solid #148064;padding:2px 0 2px 15px;margin-bottom:26px}
+.finding p,blockquote{margin:0}.finding p{color:#435b63}
+section{padding:15px 0;border-top:1px solid #e3e8e7}
+section .stamp{color:#416269;letter-spacing:.5px}blockquote{margin-top:5px;font:18px/1.42 Georgia,serif}
+summary{cursor:pointer;font-size:14px;font-weight:650;color:#0b6155;padding:11px 0}
+.review{font-size:14px;margin:8px 0;background:#f1f5f2;padding:10px}
+footer{padding-top:20px;font-size:13px}a{color:inherit}
+@media(max-width:750px){.layout{grid-template-columns:1fr;gap:15px}nav{grid-template-columns:repeat(2,1fr)}label{padding:9px;gap:8px;font-size:13px}main{padding-top:20px}}
+#s1:checked~.layout #p1{display:block}#s1:checked~.layout label[for=s1]{color:white;background:#143d42}#s1:checked~.layout label[for=s1] span{color:#8fdfc7}#s1:focus-visible~.layout label[for=s1]{outline:3px solid #d69a19}#s2:checked~.layout #p2{display:block}#s2:checked~.layout label[for=s2]{color:white;background:#143d42}#s2:checked~.layout label[for=s2] span{color:#8fdfc7}#s2:focus-visible~.layout label[for=s2]{outline:3px solid #d69a19}#s3:checked~.layout #p3{display:block}#s3:checked~.layout label[for=s3]{color:white;background:#143d42}#s3:checked~.layout label[for=s3] span{color:#8fdfc7}#s3:focus-visible~.layout label[for=s3]{outline:3px solid #d69a19}#s4:checked~.layout #p4{display:block}#s4:checked~.layout label[for=s4]{color:white;background:#143d42}#s4:checked~.layout label[for=s4] span{color:#8fdfc7}#s4:focus-visible~.layout label[for=s4]{outline:3px solid #d69a19}#s5:checked~.layout #p5{display:block}#s5:checked~.layout label[for=s5]{color:white;background:#143d42}#s5:checked~.layout label[for=s5] span{color:#8fdfc7}#s5:focus-visible~.layout label[for=s5]{outline:3px solid #d69a19}#s6:checked~.layout #p6{display:block}#s6:checked~.layout label[for=s6]{color:white;background:#143d42}#s6:checked~.layout label[for=s6] span{color:#8fdfc7}#s6:focus-visible~.layout label[for=s6]{outline:3px solid #d69a19}#s7:checked~.layout #p7{display:block}#s7:checked~.layout label[for=s7]{color:white;background:#143d42}#s7:checked~.layout label[for=s7] span{color:#8fdfc7}#s7:focus-visible~.layout label[for=s7]{outline:3px solid #d69a19}#s8:checked~.layout #p8{display:block}#s8:checked~.layout label[for=s8]{color:white;background:#143d42}#s8:checked~.layout label[for=s8] span{color:#8fdfc7}#s8:focus-visible~.layout label[for=s8]{outline:3px solid #d69a19}</style>
+<main><header><b>Decision Trace MCP</b><small>Field example / Synthetic data</small></header>
+<h1>What did the library actually approve?</h1>
+<p class="intro">Follow a mobile library pass from a single branch to a wider rollout. Select a step to see the decision, the evidence and what staff should do next.</p>
+<input type="radio" name="step" id="s1" ><input type="radio" name="step" id="s2" checked><input type="radio" name="step" id="s3" ><input type="radio" name="step" id="s4" ><input type="radio" name="step" id="s5" ><input type="radio" name="step" id="s6" ><input type="radio" name="step" id="s7" ><input type="radio" name="step" id="s8" ><div class="layout"><nav aria-label="Case steps"><label for="s1"><span>01</span>Pilot approval</label><label for="s2"><span>02</span>Wider rollout</label><label for="s3"><span>03</span>Review correction</label><label for="s4"><span>04</span>Future start</label><label for="s5"><span>05</span>Effective date</label><label for="s6"><span>06</span>Conflicting rules</label><label for="s7"><span>07</span>Withdrawal</label><label for="s8"><span>08</span>Separate issue</label></nav>
+<div aria-live="polite"><article id="p1"><div class="row"><small>Harbour branch / 15 Mar 2026</small>
+        <span class="tag allow">allow</span></div><h2>Can a mobile pass replace a physical library card?</h2>
+        <div class="finding"><h3>Yes, at Harbour.</h3><p>The board authorised one branch. Scanner tests show the equipment works. The board record establishes permission.</p></div>
+        <section><div class="stamp">R05 / BOARD-1 &nbsp; decision &middot; active</div><blockquote>“The board approves mobile passes at Harbour only from 10 March. A network-wide launch requires a separate decision.”</blockquote></section><details><summary>Compare staff perspectives (2)</summary><small>Curated interpretations</small><section><div class="stamp">Systems engineer / LAB-1</div>
+            <b>Can the readers handle mobile passes?</b><div>The engineer expects the scanners to work. A successful scan can establish technical readiness at a test site.</div></section><section><div class="stamp">Branch operations lead / MAIL-1</div>
+            <b>Would one rule simplify service at every desk?</b><div>A common launch would give residents a consistent answer. The team still needs evidence of approval for every branch.</div></section></details><details><summary>Follow this topic through 8 changes</summary><section><div class="stamp">2026-02-01 / NOTE-1 / network</div>
+            <b>R01</b> recorded &middot; idea
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-10 / PLAN-1 / network</div>
+            <b>R02</b> recorded &middot; proposal
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-18 / LAB-1 / network</div>
+            <b>R03</b> recorded &middot; opinion
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-20 / TEAM-1 / harbour</div>
+            <b>R04</b> recorded &middot; working agreement
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-05 / BOARD-1 / harbour</div>
+            <b>R05</b> recorded &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-10 / BOARD-1 / harbour</div>
+            <b>R05</b> effective &middot; decision
+            <br>End of day &middot; allow &middot; R05</section><section><div class="stamp">2026-03-11 / LOG-1 / harbour</div>
+            <b>R06</b> recorded &middot; implementation
+            <br>End of day &middot; allow &middot; R05</section><section><div class="stamp">2026-03-14 / MAIL-1 / network</div>
+            <b>R07</b> recorded &middot; proposal
+            <br>End of day &middot; allow &middot; R05</section></details><details><summary>Inspect 6 other records</summary><section><div class="stamp">R01 / NOTE-1 &nbsp; idea &middot; context</div><blockquote>“A phone could double as a library card at every branch.”</blockquote></section><section><div class="stamp">R02 / PLAN-1 &nbsp; proposal &middot; context</div><blockquote>“We propose accepting mobile passes at every branch from 1 March.”</blockquote></section><section><div class="stamp">R03 / LAB-1 &nbsp; opinion &middot; context</div><blockquote>“In my assessment, the scanners should be ready for a network-wide rollout.”</blockquote></section><section><div class="stamp">R04 / TEAM-1 &nbsp; working agreement &middot; context</div><blockquote>“The project team agreed to test the new readers at Harbour.”</blockquote></section><section><div class="stamp">R06 / LOG-1 &nbsp; implementation &middot; context</div><blockquote>“Technicians enabled mobile pass scanning at Harbour. The test read succeeded.”</blockquote></section><section><div class="stamp">R07 / MAIL-1 &nbsp; proposal &middot; context</div><blockquote>“The trial is going well. We should turn on mobile passes at all branches now.”</blockquote></section></details></article><article id="p2"><div class="row"><small>All branches / 15 Mar 2026</small>
+        <span class="tag unknown">unknown</span></div><h2>Can a mobile pass replace a physical library card?</h2>
+        <div class="finding"><h3>No network approval on record.</h3><p>The project team wants to expand. Harbour&#x27;s approval covers one branch. Ask for the network decision before promising a launch.</p></div>
+        <section><div class="stamp">R05 / BOARD-1 &nbsp; decision &middot; outside scope</div><blockquote>“The board approves mobile passes at Harbour only from 10 March. A network-wide launch requires a separate decision.”</blockquote></section><section><div class="stamp">R07 / MAIL-1 &nbsp; proposal &middot; context</div><blockquote>“The trial is going well. We should turn on mobile passes at all branches now.”</blockquote></section><details><summary>Compare staff perspectives (2)</summary><small>Curated interpretations</small><section><div class="stamp">Systems engineer / LAB-1</div>
+            <b>Can the readers handle mobile passes?</b><div>The engineer expects the scanners to work. A successful scan can establish technical readiness at a test site.</div></section><section><div class="stamp">Branch operations lead / MAIL-1</div>
+            <b>Would one rule simplify service at every desk?</b><div>A common launch would give residents a consistent answer. The team still needs evidence of approval for every branch.</div></section></details><details><summary>Follow this topic through 8 changes</summary><section><div class="stamp">2026-02-01 / NOTE-1 / network</div>
+            <b>R01</b> recorded &middot; idea
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-10 / PLAN-1 / network</div>
+            <b>R02</b> recorded &middot; proposal
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-18 / LAB-1 / network</div>
+            <b>R03</b> recorded &middot; opinion
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-20 / TEAM-1 / harbour</div>
+            <b>R04</b> recorded &middot; working agreement
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-05 / BOARD-1 / harbour</div>
+            <b>R05</b> recorded &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-10 / BOARD-1 / harbour</div>
+            <b>R05</b> effective &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-11 / LOG-1 / harbour</div>
+            <b>R06</b> recorded &middot; implementation
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-14 / MAIL-1 / network</div>
+            <b>R07</b> recorded &middot; proposal
+            <br>End of day &middot; unknown &middot; no active record</section></details><details><summary>Inspect 5 other records</summary><section><div class="stamp">R01 / NOTE-1 &nbsp; idea &middot; context</div><blockquote>“A phone could double as a library card at every branch.”</blockquote></section><section><div class="stamp">R02 / PLAN-1 &nbsp; proposal &middot; context</div><blockquote>“We propose accepting mobile passes at every branch from 1 March.”</blockquote></section><section><div class="stamp">R03 / LAB-1 &nbsp; opinion &middot; context</div><blockquote>“In my assessment, the scanners should be ready for a network-wide rollout.”</blockquote></section><section><div class="stamp">R04 / TEAM-1 &nbsp; working agreement &middot; outside scope</div><blockquote>“The project team agreed to test the new readers at Harbour.”</blockquote></section><section><div class="stamp">R06 / LOG-1 &nbsp; implementation &middot; outside scope</div><blockquote>“Technicians enabled mobile pass scanning at Harbour. The test read succeeded.”</blockquote></section></details></article><article id="p3"><div class="row"><small>All branches / 17 Mar 2026</small>
+        <span class="tag unknown">unknown</span></div><h2>Can a mobile pass replace a physical library card?</h2>
+        <div class="finding"><h3>The reviewer corrected a label.</h3><p>A reviewer checked the meeting minutes and changed a working agreement to a proposal. Both versions remain visible in the history.</p></div>
+        <section><div class="stamp">R14 / MINUTES-1 &nbsp; proposal &middot; context</div><blockquote>“We discussed trials at all branches. No additional branch joined the pilot.”</blockquote><div class="review">Reviewed 2026-03-17 &middot; working agreement &rarr; proposal. The minutes describe discussion without an agreement to expand the trial.</div></section><details open><summary>Compare staff perspectives (3)</summary><small>Curated interpretations</small><section><div class="stamp">Systems engineer / LAB-1</div>
+            <b>Can the readers handle mobile passes?</b><div>The engineer expects the scanners to work. A successful scan can establish technical readiness at a test site.</div></section><section><div class="stamp">Branch operations lead / MAIL-1</div>
+            <b>Would one rule simplify service at every desk?</b><div>A common launch would give residents a consistent answer. The team still needs evidence of approval for every branch.</div></section><section><div class="stamp">Senior governance analyst / MINUTES-1</div>
+            <b>Did the meeting change the scope of the pilot?</b><div>Keep the proposal in the record. Check the decision and its effective date before extending an assurance to other branches.</div></section></details><details><summary>Follow this topic through 10 changes</summary><section><div class="stamp">2026-02-01 / NOTE-1 / network</div>
+            <b>R01</b> recorded &middot; idea
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-10 / PLAN-1 / network</div>
+            <b>R02</b> recorded &middot; proposal
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-18 / LAB-1 / network</div>
+            <b>R03</b> recorded &middot; opinion
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-20 / TEAM-1 / harbour</div>
+            <b>R04</b> recorded &middot; working agreement
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-05 / BOARD-1 / harbour</div>
+            <b>R05</b> recorded &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-10 / BOARD-1 / harbour</div>
+            <b>R05</b> effective &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-11 / LOG-1 / harbour</div>
+            <b>R06</b> recorded &middot; implementation
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-14 / MAIL-1 / network</div>
+            <b>R07</b> recorded &middot; proposal
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-16 / MINUTES-1 / network</div>
+            <b>R14</b> recorded &middot; working agreement
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-17 / MINUTES-1 / network</div>
+            <b>R14</b> reviewed &middot; proposal<br>The minutes describe discussion without an agreement to expand the trial.
+            <br>End of day &middot; unknown &middot; no active record</section></details><details><summary>Inspect 7 other records</summary><section><div class="stamp">R01 / NOTE-1 &nbsp; idea &middot; context</div><blockquote>“A phone could double as a library card at every branch.”</blockquote></section><section><div class="stamp">R02 / PLAN-1 &nbsp; proposal &middot; context</div><blockquote>“We propose accepting mobile passes at every branch from 1 March.”</blockquote></section><section><div class="stamp">R03 / LAB-1 &nbsp; opinion &middot; context</div><blockquote>“In my assessment, the scanners should be ready for a network-wide rollout.”</blockquote></section><section><div class="stamp">R04 / TEAM-1 &nbsp; working agreement &middot; outside scope</div><blockquote>“The project team agreed to test the new readers at Harbour.”</blockquote></section><section><div class="stamp">R05 / BOARD-1 &nbsp; decision &middot; outside scope</div><blockquote>“The board approves mobile passes at Harbour only from 10 March. A network-wide launch requires a separate decision.”</blockquote></section><section><div class="stamp">R06 / LOG-1 &nbsp; implementation &middot; outside scope</div><blockquote>“Technicians enabled mobile pass scanning at Harbour. The test read succeeded.”</blockquote></section><section><div class="stamp">R07 / MAIL-1 &nbsp; proposal &middot; context</div><blockquote>“The trial is going well. We should turn on mobile passes at all branches now.”</blockquote></section></details></article><article id="p4"><div class="row"><small>All branches / 28 Mar 2026</small>
+        <span class="tag unknown">unknown</span></div><h2>Can a mobile pass replace a physical library card?</h2>
+        <div class="finding"><h3>Approved for 1 April.</h3><p>The board has published its decision. Staff still need to wait until the effective date.</p></div>
+        <section><div class="stamp">R08 / BOARD-2 &nbsp; decision &middot; scheduled</div><blockquote>“From 1 April, every branch may accept a mobile pass in place of a physical card. This includes Harbour.”</blockquote></section><details><summary>Compare staff perspectives (3)</summary><small>Curated interpretations</small><section><div class="stamp">Systems engineer / LAB-1</div>
+            <b>Can the readers handle mobile passes?</b><div>The engineer expects the scanners to work. A successful scan can establish technical readiness at a test site.</div></section><section><div class="stamp">Branch operations lead / MAIL-1</div>
+            <b>Would one rule simplify service at every desk?</b><div>A common launch would give residents a consistent answer. The team still needs evidence of approval for every branch.</div></section><section><div class="stamp">Senior governance analyst / MINUTES-1</div>
+            <b>Did the meeting change the scope of the pilot?</b><div>Keep the proposal in the record. Check the decision and its effective date before extending an assurance to other branches.</div></section></details><details><summary>Follow this topic through 12 changes</summary><section><div class="stamp">2026-02-01 / NOTE-1 / network</div>
+            <b>R01</b> recorded &middot; idea
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-10 / PLAN-1 / network</div>
+            <b>R02</b> recorded &middot; proposal
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-18 / LAB-1 / network</div>
+            <b>R03</b> recorded &middot; opinion
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-20 / TEAM-1 / harbour</div>
+            <b>R04</b> recorded &middot; working agreement
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-05 / BOARD-1 / harbour</div>
+            <b>R05</b> recorded &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-10 / BOARD-1 / harbour</div>
+            <b>R05</b> effective &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-11 / LOG-1 / harbour</div>
+            <b>R06</b> recorded &middot; implementation
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-14 / MAIL-1 / network</div>
+            <b>R07</b> recorded &middot; proposal
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-16 / MINUTES-1 / network</div>
+            <b>R14</b> recorded &middot; working agreement
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-17 / MINUTES-1 / network</div>
+            <b>R14</b> reviewed &middot; proposal<br>The minutes describe discussion without an agreement to expand the trial.
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-25 / BOARD-2 / network</div>
+            <b>R08</b> recorded &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-25 / BOARD-3 / harbour</div>
+            <b>R11</b> recorded &middot; withdrawal / withdraws R05
+            <br>End of day &middot; unknown &middot; no active record</section></details><details><summary>Inspect 9 other records</summary><section><div class="stamp">R01 / NOTE-1 &nbsp; idea &middot; context</div><blockquote>“A phone could double as a library card at every branch.”</blockquote></section><section><div class="stamp">R02 / PLAN-1 &nbsp; proposal &middot; context</div><blockquote>“We propose accepting mobile passes at every branch from 1 March.”</blockquote></section><section><div class="stamp">R03 / LAB-1 &nbsp; opinion &middot; context</div><blockquote>“In my assessment, the scanners should be ready for a network-wide rollout.”</blockquote></section><section><div class="stamp">R04 / TEAM-1 &nbsp; working agreement &middot; outside scope</div><blockquote>“The project team agreed to test the new readers at Harbour.”</blockquote></section><section><div class="stamp">R05 / BOARD-1 &nbsp; decision &middot; outside scope</div><blockquote>“The board approves mobile passes at Harbour only from 10 March. A network-wide launch requires a separate decision.”</blockquote></section><section><div class="stamp">R06 / LOG-1 &nbsp; implementation &middot; outside scope</div><blockquote>“Technicians enabled mobile pass scanning at Harbour. The test read succeeded.”</blockquote></section><section><div class="stamp">R07 / MAIL-1 &nbsp; proposal &middot; context</div><blockquote>“The trial is going well. We should turn on mobile passes at all branches now.”</blockquote></section><section><div class="stamp">R14 / MINUTES-1 &nbsp; proposal &middot; context</div><blockquote>“We discussed trials at all branches. No additional branch joined the pilot.”</blockquote><div class="review">Reviewed 2026-03-17 &middot; working agreement &rarr; proposal. The minutes describe discussion without an agreement to expand the trial.</div></section><section><div class="stamp">R11 / BOARD-3 &nbsp; withdrawal &middot; outside scope</div><blockquote>“Harbour remains in the network-wide scheme. Its original trial approval ends on 1 April.”</blockquote></section></details></article><article id="p5"><div class="row"><small>All branches / 01 Apr 2026</small>
+        <span class="tag allow">allow</span></div><h2>Can a mobile pass replace a physical library card?</h2>
+        <div class="finding"><h3>Yes, across the network.</h3><p>The new rule is in force. The end of the pilot leaves a single network decision in effect.</p></div>
+        <section><div class="stamp">R08 / BOARD-2 &nbsp; decision &middot; active</div><blockquote>“From 1 April, every branch may accept a mobile pass in place of a physical card. This includes Harbour.”</blockquote></section><details><summary>Compare staff perspectives (3)</summary><small>Curated interpretations</small><section><div class="stamp">Systems engineer / LAB-1</div>
+            <b>Can the readers handle mobile passes?</b><div>The engineer expects the scanners to work. A successful scan can establish technical readiness at a test site.</div></section><section><div class="stamp">Branch operations lead / MAIL-1</div>
+            <b>Would one rule simplify service at every desk?</b><div>A common launch would give residents a consistent answer. The team still needs evidence of approval for every branch.</div></section><section><div class="stamp">Senior governance analyst / MINUTES-1</div>
+            <b>Did the meeting change the scope of the pilot?</b><div>Keep the proposal in the record. Check the decision and its effective date before extending an assurance to other branches.</div></section></details><details><summary>Follow this topic through 14 changes</summary><section><div class="stamp">2026-02-01 / NOTE-1 / network</div>
+            <b>R01</b> recorded &middot; idea
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-10 / PLAN-1 / network</div>
+            <b>R02</b> recorded &middot; proposal
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-18 / LAB-1 / network</div>
+            <b>R03</b> recorded &middot; opinion
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-20 / TEAM-1 / harbour</div>
+            <b>R04</b> recorded &middot; working agreement
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-05 / BOARD-1 / harbour</div>
+            <b>R05</b> recorded &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-10 / BOARD-1 / harbour</div>
+            <b>R05</b> effective &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-11 / LOG-1 / harbour</div>
+            <b>R06</b> recorded &middot; implementation
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-14 / MAIL-1 / network</div>
+            <b>R07</b> recorded &middot; proposal
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-16 / MINUTES-1 / network</div>
+            <b>R14</b> recorded &middot; working agreement
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-17 / MINUTES-1 / network</div>
+            <b>R14</b> reviewed &middot; proposal<br>The minutes describe discussion without an agreement to expand the trial.
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-25 / BOARD-2 / network</div>
+            <b>R08</b> recorded &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-25 / BOARD-3 / harbour</div>
+            <b>R11</b> recorded &middot; withdrawal / withdraws R05
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-04-01 / BOARD-2 / network</div>
+            <b>R08</b> effective &middot; decision
+            <br>End of day &middot; allow &middot; R08</section><section><div class="stamp">2026-04-01 / BOARD-3 / harbour</div>
+            <b>R11</b> effective &middot; withdrawal / withdraws R05
+            <br>End of day &middot; allow &middot; R08</section></details><details><summary>Inspect 9 other records</summary><section><div class="stamp">R01 / NOTE-1 &nbsp; idea &middot; context</div><blockquote>“A phone could double as a library card at every branch.”</blockquote></section><section><div class="stamp">R02 / PLAN-1 &nbsp; proposal &middot; context</div><blockquote>“We propose accepting mobile passes at every branch from 1 March.”</blockquote></section><section><div class="stamp">R03 / LAB-1 &nbsp; opinion &middot; context</div><blockquote>“In my assessment, the scanners should be ready for a network-wide rollout.”</blockquote></section><section><div class="stamp">R04 / TEAM-1 &nbsp; working agreement &middot; outside scope</div><blockquote>“The project team agreed to test the new readers at Harbour.”</blockquote></section><section><div class="stamp">R05 / BOARD-1 &nbsp; decision &middot; outside scope</div><blockquote>“The board approves mobile passes at Harbour only from 10 March. A network-wide launch requires a separate decision.”</blockquote></section><section><div class="stamp">R06 / LOG-1 &nbsp; implementation &middot; outside scope</div><blockquote>“Technicians enabled mobile pass scanning at Harbour. The test read succeeded.”</blockquote></section><section><div class="stamp">R07 / MAIL-1 &nbsp; proposal &middot; context</div><blockquote>“The trial is going well. We should turn on mobile passes at all branches now.”</blockquote></section><section><div class="stamp">R14 / MINUTES-1 &nbsp; proposal &middot; context</div><blockquote>“We discussed trials at all branches. No additional branch joined the pilot.”</blockquote><div class="review">Reviewed 2026-03-17 &middot; working agreement &rarr; proposal. The minutes describe discussion without an agreement to expand the trial.</div></section><section><div class="stamp">R11 / BOARD-3 &nbsp; withdrawal &middot; outside scope</div><blockquote>“Harbour remains in the network-wide scheme. Its original trial approval ends on 1 April.”</blockquote></section></details></article><article id="p6"><div class="row"><small>All branches / 04 Apr 2026</small>
+        <span class="tag conflict">conflict</span></div><h2>Can a mobile pass replace a physical library card?</h2>
+        <div class="finding"><h3>Escalate to the policy owner.</h3><p>One authority permits mobile passes and another requires a physical card. A later date alone cannot resolve the conflict.</p></div>
+        <section><div class="stamp">R08 / BOARD-2 &nbsp; decision &middot; active</div><blockquote>“From 1 April, every branch may accept a mobile pass in place of a physical card. This includes Harbour.”</blockquote></section><section><div class="stamp">R09 / AUDIT-1 &nbsp; obligation &middot; active</div><blockquote>“A separate instruction requires physical cards at every branch from 4 April pending a review.”</blockquote></section><details><summary>Compare staff perspectives (3)</summary><small>Curated interpretations</small><section><div class="stamp">Systems engineer / LAB-1</div>
+            <b>Can the readers handle mobile passes?</b><div>The engineer expects the scanners to work. A successful scan can establish technical readiness at a test site.</div></section><section><div class="stamp">Branch operations lead / MAIL-1</div>
+            <b>Would one rule simplify service at every desk?</b><div>A common launch would give residents a consistent answer. The team still needs evidence of approval for every branch.</div></section><section><div class="stamp">Senior governance analyst / MINUTES-1</div>
+            <b>Did the meeting change the scope of the pilot?</b><div>Keep the proposal in the record. Check the decision and its effective date before extending an assurance to other branches.</div></section></details><details><summary>Follow this topic through 16 changes</summary><section><div class="stamp">2026-02-01 / NOTE-1 / network</div>
+            <b>R01</b> recorded &middot; idea
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-10 / PLAN-1 / network</div>
+            <b>R02</b> recorded &middot; proposal
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-18 / LAB-1 / network</div>
+            <b>R03</b> recorded &middot; opinion
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-20 / TEAM-1 / harbour</div>
+            <b>R04</b> recorded &middot; working agreement
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-05 / BOARD-1 / harbour</div>
+            <b>R05</b> recorded &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-10 / BOARD-1 / harbour</div>
+            <b>R05</b> effective &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-11 / LOG-1 / harbour</div>
+            <b>R06</b> recorded &middot; implementation
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-14 / MAIL-1 / network</div>
+            <b>R07</b> recorded &middot; proposal
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-16 / MINUTES-1 / network</div>
+            <b>R14</b> recorded &middot; working agreement
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-17 / MINUTES-1 / network</div>
+            <b>R14</b> reviewed &middot; proposal<br>The minutes describe discussion without an agreement to expand the trial.
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-25 / BOARD-2 / network</div>
+            <b>R08</b> recorded &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-25 / BOARD-3 / harbour</div>
+            <b>R11</b> recorded &middot; withdrawal / withdraws R05
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-04-01 / BOARD-2 / network</div>
+            <b>R08</b> effective &middot; decision
+            <br>End of day &middot; allow &middot; R08</section><section><div class="stamp">2026-04-01 / BOARD-3 / harbour</div>
+            <b>R11</b> effective &middot; withdrawal / withdraws R05
+            <br>End of day &middot; allow &middot; R08</section><section><div class="stamp">2026-04-04 / AUDIT-1 / network</div>
+            <b>R09</b> recorded &middot; obligation
+            <br>End of day &middot; conflict &middot; R08, R09</section><section><div class="stamp">2026-04-04 / AUDIT-1 / network</div>
+            <b>R09</b> effective &middot; obligation
+            <br>End of day &middot; conflict &middot; R08, R09</section></details><details><summary>Inspect 9 other records</summary><section><div class="stamp">R01 / NOTE-1 &nbsp; idea &middot; context</div><blockquote>“A phone could double as a library card at every branch.”</blockquote></section><section><div class="stamp">R02 / PLAN-1 &nbsp; proposal &middot; context</div><blockquote>“We propose accepting mobile passes at every branch from 1 March.”</blockquote></section><section><div class="stamp">R03 / LAB-1 &nbsp; opinion &middot; context</div><blockquote>“In my assessment, the scanners should be ready for a network-wide rollout.”</blockquote></section><section><div class="stamp">R04 / TEAM-1 &nbsp; working agreement &middot; outside scope</div><blockquote>“The project team agreed to test the new readers at Harbour.”</blockquote></section><section><div class="stamp">R05 / BOARD-1 &nbsp; decision &middot; outside scope</div><blockquote>“The board approves mobile passes at Harbour only from 10 March. A network-wide launch requires a separate decision.”</blockquote></section><section><div class="stamp">R06 / LOG-1 &nbsp; implementation &middot; outside scope</div><blockquote>“Technicians enabled mobile pass scanning at Harbour. The test read succeeded.”</blockquote></section><section><div class="stamp">R07 / MAIL-1 &nbsp; proposal &middot; context</div><blockquote>“The trial is going well. We should turn on mobile passes at all branches now.”</blockquote></section><section><div class="stamp">R14 / MINUTES-1 &nbsp; proposal &middot; context</div><blockquote>“We discussed trials at all branches. No additional branch joined the pilot.”</blockquote><div class="review">Reviewed 2026-03-17 &middot; working agreement &rarr; proposal. The minutes describe discussion without an agreement to expand the trial.</div></section><section><div class="stamp">R11 / BOARD-3 &nbsp; withdrawal &middot; outside scope</div><blockquote>“Harbour remains in the network-wide scheme. Its original trial approval ends on 1 April.”</blockquote></section></details></article><article id="p7"><div class="row"><small>All branches / 09 Apr 2026</small>
+        <span class="tag allow">allow</span></div><h2>Can a mobile pass replace a physical library card?</h2>
+        <div class="finding"><h3>Mobile passes are permitted again.</h3><p>The committee withdrew the conflicting instruction. The earlier board approval remains in effect.</p></div>
+        <section><div class="stamp">R08 / BOARD-2 &nbsp; decision &middot; active</div><blockquote>“From 1 April, every branch may accept a mobile pass in place of a physical card. This includes Harbour.”</blockquote></section><section><div class="stamp">R10 / AUDIT-2 &nbsp; withdrawal &middot; withdrawal</div><blockquote>“The committee withdraws the 4 April instruction with effect from 9 April. The board decision stands.”</blockquote></section><details><summary>Compare staff perspectives (3)</summary><small>Curated interpretations</small><section><div class="stamp">Systems engineer / LAB-1</div>
+            <b>Can the readers handle mobile passes?</b><div>The engineer expects the scanners to work. A successful scan can establish technical readiness at a test site.</div></section><section><div class="stamp">Branch operations lead / MAIL-1</div>
+            <b>Would one rule simplify service at every desk?</b><div>A common launch would give residents a consistent answer. The team still needs evidence of approval for every branch.</div></section><section><div class="stamp">Senior governance analyst / MINUTES-1</div>
+            <b>Did the meeting change the scope of the pilot?</b><div>Keep the proposal in the record. Check the decision and its effective date before extending an assurance to other branches.</div></section></details><details><summary>Follow this topic through 18 changes</summary><section><div class="stamp">2026-02-01 / NOTE-1 / network</div>
+            <b>R01</b> recorded &middot; idea
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-10 / PLAN-1 / network</div>
+            <b>R02</b> recorded &middot; proposal
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-18 / LAB-1 / network</div>
+            <b>R03</b> recorded &middot; opinion
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-20 / TEAM-1 / harbour</div>
+            <b>R04</b> recorded &middot; working agreement
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-05 / BOARD-1 / harbour</div>
+            <b>R05</b> recorded &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-10 / BOARD-1 / harbour</div>
+            <b>R05</b> effective &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-11 / LOG-1 / harbour</div>
+            <b>R06</b> recorded &middot; implementation
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-14 / MAIL-1 / network</div>
+            <b>R07</b> recorded &middot; proposal
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-16 / MINUTES-1 / network</div>
+            <b>R14</b> recorded &middot; working agreement
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-17 / MINUTES-1 / network</div>
+            <b>R14</b> reviewed &middot; proposal<br>The minutes describe discussion without an agreement to expand the trial.
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-25 / BOARD-2 / network</div>
+            <b>R08</b> recorded &middot; decision
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-03-25 / BOARD-3 / harbour</div>
+            <b>R11</b> recorded &middot; withdrawal / withdraws R05
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-04-01 / BOARD-2 / network</div>
+            <b>R08</b> effective &middot; decision
+            <br>End of day &middot; allow &middot; R08</section><section><div class="stamp">2026-04-01 / BOARD-3 / harbour</div>
+            <b>R11</b> effective &middot; withdrawal / withdraws R05
+            <br>End of day &middot; allow &middot; R08</section><section><div class="stamp">2026-04-04 / AUDIT-1 / network</div>
+            <b>R09</b> recorded &middot; obligation
+            <br>End of day &middot; conflict &middot; R08, R09</section><section><div class="stamp">2026-04-04 / AUDIT-1 / network</div>
+            <b>R09</b> effective &middot; obligation
+            <br>End of day &middot; conflict &middot; R08, R09</section><section><div class="stamp">2026-04-08 / AUDIT-2 / network</div>
+            <b>R10</b> recorded &middot; withdrawal / withdraws R09
+            <br>End of day &middot; conflict &middot; R08, R09</section><section><div class="stamp">2026-04-09 / AUDIT-2 / network</div>
+            <b>R10</b> effective &middot; withdrawal / withdraws R09
+            <br>End of day &middot; allow &middot; R08</section></details><details><summary>Inspect 10 other records</summary><section><div class="stamp">R01 / NOTE-1 &nbsp; idea &middot; context</div><blockquote>“A phone could double as a library card at every branch.”</blockquote></section><section><div class="stamp">R02 / PLAN-1 &nbsp; proposal &middot; context</div><blockquote>“We propose accepting mobile passes at every branch from 1 March.”</blockquote></section><section><div class="stamp">R03 / LAB-1 &nbsp; opinion &middot; context</div><blockquote>“In my assessment, the scanners should be ready for a network-wide rollout.”</blockquote></section><section><div class="stamp">R04 / TEAM-1 &nbsp; working agreement &middot; outside scope</div><blockquote>“The project team agreed to test the new readers at Harbour.”</blockquote></section><section><div class="stamp">R05 / BOARD-1 &nbsp; decision &middot; outside scope</div><blockquote>“The board approves mobile passes at Harbour only from 10 March. A network-wide launch requires a separate decision.”</blockquote></section><section><div class="stamp">R06 / LOG-1 &nbsp; implementation &middot; outside scope</div><blockquote>“Technicians enabled mobile pass scanning at Harbour. The test read succeeded.”</blockquote></section><section><div class="stamp">R07 / MAIL-1 &nbsp; proposal &middot; context</div><blockquote>“The trial is going well. We should turn on mobile passes at all branches now.”</blockquote></section><section><div class="stamp">R14 / MINUTES-1 &nbsp; proposal &middot; context</div><blockquote>“We discussed trials at all branches. No additional branch joined the pilot.”</blockquote><div class="review">Reviewed 2026-03-17 &middot; working agreement &rarr; proposal. The minutes describe discussion without an agreement to expand the trial.</div></section><section><div class="stamp">R11 / BOARD-3 &nbsp; withdrawal &middot; outside scope</div><blockquote>“Harbour remains in the network-wide scheme. Its original trial approval ends on 1 April.”</blockquote></section><section><div class="stamp">R09 / AUDIT-1 &nbsp; obligation &middot; withdrawn</div><blockquote>“A separate instruction requires physical cards at every branch from 4 April pending a review.”</blockquote></section></details></article><article id="p8"><div class="row"><small>All branches / 09 Apr 2026</small>
+        <span class="tag deny">deny</span></div><h2>Can staff store the portrait on a mobile pass?</h2>
+        <div class="finding"><h3>No, portraits cannot be stored.</h3><p>Permission to accept a mobile pass does not extend to keeping data from it. Check the separate retention policy.</p></div>
+        <section><div class="stamp">R12 / POLICY-1 &nbsp; obligation &middot; active</div><blockquote>“The library must not store a portrait from a mobile pass.”</blockquote></section><section><div class="stamp">R13 / SUPPORT-1 &nbsp; opinion &middot; context</div><blockquote>“A technician suggests caching portraits to speed up check-in.”</blockquote></section><details><summary>Compare staff perspectives (1)</summary><small>Curated interpretations</small><section><div class="stamp">Service desk technician / SUPPORT-1</div>
+            <b>Would caching shorten a check-in?</b><div>Faster check-in is a reason to consider alternatives. Storing a portrait still requires a separate policy check.</div></section></details><details><summary>Follow this topic through 3 changes</summary><section><div class="stamp">2026-02-12 / POLICY-1 / network</div>
+            <b>R12</b> recorded &middot; obligation
+            <br>End of day &middot; unknown &middot; no active record</section><section><div class="stamp">2026-02-15 / POLICY-1 / network</div>
+            <b>R12</b> effective &middot; obligation
+            <br>End of day &middot; deny &middot; R12</section><section><div class="stamp">2026-03-11 / SUPPORT-1 / network</div>
+            <b>R13</b> recorded &middot; opinion
+            <br>End of day &middot; deny &middot; R12</section></details></article></div></div>
+<footer><span>Eight snapshots from the Python resolver. Explanations written for this demonstration.</span>
+<span>Offline &middot; No account required</span></footer></main></html>

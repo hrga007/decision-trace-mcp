@@ -1,0 +1,51 @@
+{
+  "RP-ORIGINAL": {
+    "title": "2025/848 as adopted",
+    "locator": "Arts. 7, 8(1), 11",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ%3AL_202500848#page=6",
+    "available": "2025-05-07",
+    "type": "Original regulation"
+  },
+  "RP-AMEND": {
+    "title": "2026/1730",
+    "locator": "Art. 1(4), Art. 2",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A32026R1730#page=2",
+    "available": "2026-07-22",
+    "type": "Amending regulation"
+  },
+  "RP": {
+    "title": "2025/848 consolidated 11 Aug 2026",
+    "locator": "Arts. 7–9 and 11",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A02025R0848-20260811#page=7",
+    "available": "2026-08-11",
+    "type": "Consolidated reading copy"
+  },
+  "PID": {
+    "title": "2024/2977 consolidated 11 Aug 2026",
+    "locator": "Art. 5(1)–(5), including the amendment by 2026/1731",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A02024R2977-20260811#page=5",
+    "available": "2026-08-11",
+    "type": "Consolidated reading copy"
+  },
+  "MATCH": {
+    "title": "2025/846",
+    "locator": "Arts. 1, 2(1)–(9), 3–6",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ%3AL_202500846#page=4",
+    "available": "2025-05-07",
+    "type": "Implementing regulation"
+  },
+  "CERT": {
+    "title": "2024/2981",
+    "locator": "Arts. 5(4), 18(1)–(4) and Annex IX",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A32024R2981#page=15",
+    "available": "2024-12-04",
+    "type": "Implementing regulation"
+  },
+  "ARF": {
+    "title": "EUDI Architecture and Reference Framework v3.0.0",
+    "locator": "Release notes, sections 3.11.2 and 7.5",
+    "url": "https://github.com/eu-digital-identity-wallet/eudi-doc-architecture-and-reference-framework/releases/tag/v3.0.0",
+    "available": "2026-07-23",
+    "type": "Technical release"
+  }
+}
