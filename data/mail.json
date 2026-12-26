@@ -1,0 +1,6 @@
+[
+  {"entry_id":"M1","thread":"mobile","folder_path":"Inbox","date":"2026-04-08","sender":"review@example.org","subject":"Mobile passes","body":"The withdrawal takes effect on 9 April. Can every branch confirm its test?","attachments":[]},
+  {"entry_id":"M2","thread":"mobile","folder_path":"Sent","date":"2026-04-08","sender":"desk@example.org","subject":"Re: Mobile passes","body":"Please attach the inspection record and identify the environment.","attachments":[]},
+  {"entry_id":"M3","thread":"mobile","folder_path":"Inbox","date":"2026-04-09","sender":"pilot@example.org","subject":"Re: Mobile passes","body":"Only Harbour has reported. The report covers the pilot.","attachments":["inspection.txt"]},
+  {"entry_id":"M4","thread":"portrait","folder_path":"Inbox","date":"2026-04-09","sender":"desk@example.org","subject":"Portrait storage","body":"Check the retention rule independently of the mobile pass decision.","attachments":[]}
+]

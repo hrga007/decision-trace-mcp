@@ -1,12 +1,12 @@
-# Connector reference
+# Workbench tools
 
-These 57 operations describe the connected workflow. They are an interface inventory, with no live endpoints or credentials. The portfolio server offers five different read-only demonstration tools. Never convert an inventory entry into a claim that the operation ran.
+Start the optional workbench to run all 65 operations on a fictional library in memory. A fresh process resets everything. Use synthetic values only. Paths, exports, drafts and instruction changes are virtual. No operation sends mail or opens a user file.
 
-See [tool-index.json](tool-index.json) for required and optional names and a portable JSON Schema projection of each input signature. The projection preserves unions, nullable values and arrays. It excludes environment-specific defaults, examples and connection settings. The installed connector remains authoritative for permitted values and runtime checks. Pass the session identifier where supported and use stable request identifiers for retryable drafts.
+[Input schemas](tool-index.json) give the required and optional arguments. They describe the shared surface of the tools. Read [workbench limits](workbench.md) before relying on any result. A connected system must supply its own permissions, evidence store and review controls.
 
 ## Work session and evidence search
 
-| Operation | When to use it and what to verify |
+| Operation | Purpose |
 | --- | --- |
 | `get_briefing` | Start or resume a scoped session. Check outstanding work, stale evidence and prior corrections. |
 | `rules_for` | Load the procedure for the specific activity before touching its data. |
@@ -23,7 +23,7 @@ See [tool-index.json](tool-index.json) for required and optional names and a por
 
 ## Document stewardship
 
-| Operation | When to use it and what to verify |
+| Operation | Purpose |
 | --- | --- |
 | `list_documents` | Find the active edition and, when needed, the superseded members of a document family. |
 | `diff_doc_versions` | Compare named releases, then inspect the changed passage in each original. |
@@ -39,7 +39,7 @@ See [tool-index.json](tool-index.json) for required and optional names and a por
 
 ## Correspondence and draft review
 
-| Operation | When to use it and what to verify |
+| Operation | Purpose |
 | --- | --- |
 | `list_folders` | Map authorised folders before a targeted search. Avoid expanding the scope without need. |
 | `get_store_stats` | Estimate permitted mailbox size and time coverage before a larger review. |
@@ -58,7 +58,7 @@ See [tool-index.json](tool-index.json) for required and optional names and a por
 
 ## Knowledge and disputed claims
 
-| Operation | When to use it and what to verify |
+| Operation | Purpose |
 | --- | --- |
 | `remember` | Write one supported, deduplicated item with scope, origin and evidence. Resolve potential conflicts immediately. |
 | `reconcile` | Relate the new and previous items, explaining scope, coexistence, correction or supersession. |
@@ -69,7 +69,7 @@ See [tool-index.json](tool-index.json) for required and optional names and a por
 
 ## Learning, evaluation and controlled change
 
-| Operation | When to use it and what to verify |
+| Operation | Purpose |
 | --- | --- |
 | `loop_stats` | Inspect coverage and measured outcomes. Separate missing observations from failures. |
 | `list_lessons` | Triage lessons by age, status and destination. Merge repeat signals before proposing a change. |
@@ -86,4 +86,15 @@ See [tool-index.json](tool-index.json) for required and optional names and a por
 | `rollback_skill` | Restore a reviewed revision only after approval and a current hash check. Rerun controls. |
 | `resolve_skill_recovery` | Reconcile an interrupted operation with the verified current hash and an approved recovery choice. |
 
-The bilingual vocabulary and relationship operations retain their interface names for compatibility. No personal contacts, storage locations or account mappings are included.
+## Subject history and reversible organisation
+
+| Operation | Purpose |
+| --- | --- |
+| `list_memory_topics` | Find subjects by title or alias. Review singletons before merging any records. |
+| `suggest_memory_topics` | Rank possible subjects by language overlap. Inspect the records behind each match. |
+| `topic_history` | Reconstruct dated evidence for a subject, including corrections and unresolved matters. |
+| `set_memory_topic` | Assign selected records to a reviewed subject. Preserve the reason for the move. |
+| `review_memory_topics` | Inspect subjects and candidate pairs alongside the history of previous changes. |
+| `maintain_memory_topics` | Dismiss reviewed false matches and keep a reason. Similarity alone never changes membership. |
+| `organize_memory_topics` | Apply a reviewed batch of assignments against a matching snapshot. Reject the entire batch on a bad row. |
+| `undo_topic_change` | Restore an earlier assignment after checking for intervening edits. |

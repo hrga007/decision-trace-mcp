@@ -94,7 +94,7 @@ class EudiTests(unittest.TestCase):
 
     def test_documented_tool_inventory(self):
         records = json.loads((REFS / "tool-index.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(records), 57)
+        self.assertEqual(len(records), 65)
         self.assertEqual(len({t["name"] for t in records}), len(records))
         guide = (REFS / "tools.md").read_text(encoding="utf-8")
         for t in records:

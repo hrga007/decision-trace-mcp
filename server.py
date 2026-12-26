@@ -1,4 +1,4 @@
-"""Read-only Model Context Protocol adapter for EUDI and the synthetic library."""
+"""MCP adapter. The default profile is read-only."""
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
@@ -36,7 +36,12 @@ def compare_decisions(topic: Topic, scope: Scope, before: str, after: str) -> di
     right = ledger.trace(topic, scope, after)
     if before >= after:
         raise ValueError("Choose two dates in increasing order")
-    return {"before": left, "after": right,
+    old = {r["id"]: r for r in left["evidence"]}
+    delta = [{"record": r["id"], "before": old.get(r["id"], {}).get("reason"),
+              "after": r["reason"], "kind": r["kind"], "withdrawn_by": r.get("withdrawn_by")}
+             for r in right["evidence"] if old.get(r["id"]) != r]
+    return {"before": left, "after": right, "delta": delta,
+            "basis_changed": left["basis"] != right["basis"],
             "changed": left["verdict"] != right["verdict"]}
 
 
@@ -53,4 +58,11 @@ def review_eudi_case(case: Case, as_of: str = "2026-12-19") -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    server.run(transport="stdio")
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workbench", action="store_true", help="Enable disposable fixture operations")
+    if parser.parse_args().workbench:
+        from workbench.transport import run
+        run(server)
+    else:
+        server.run(transport="stdio")

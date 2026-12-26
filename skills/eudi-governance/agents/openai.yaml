@@ -1,4 +1,4 @@
 interface:
   display_name: "EUDI Governance"
-  short_description: "Trace wallet decisions, sources and expert corrections"
-  default_prompt: "Use $eudi-governance to compare two dated interpretations of a wallet requirement and identify which evidence would change the answer."
+  short_description: "Trace wallet decisions, corrections and delivery evidence"
+  default_prompt: "Use $eudi-governance to compare two dated interpretations, identify who can decide and show what evidence is missing before release."

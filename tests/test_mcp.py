@@ -31,6 +31,12 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
                 delta = await client.call_tool("compare_decisions",
                     {**query, "before": "2026-04-04", "after": "2026-04-09"})
                 self.assertTrue(delta.structuredContent["changed"])
+                changes = {r["record"]: r for r in delta.structuredContent["delta"]}
+                self.assertEqual(changes["R09"]["withdrawn_by"], "R10")
+                correction = await client.call_tool("compare_decisions",
+                    {**query, "before": "2026-03-16", "after": "2026-03-17"})
+                self.assertFalse(correction.structuredContent["basis_changed"])
+                self.assertEqual(correction.structuredContent["delta"][0]["kind"], "proposal")
                 result = await client.call_tool("verify_quote", {"source": "BOARD-1", "quote": "all branches"})
                 self.assertFalse(result.structuredContent["exact"])
                 invalid = await client.call_tool("trace_decision", {**query, "as_of": "yesterday"})
